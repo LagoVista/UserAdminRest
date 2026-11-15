@@ -20,11 +20,10 @@ namespace LagoVista.UserAdmin.Rest
 {
     [ApiController]
     [Authorize(AuthenticationSchemes = "Bearer,Identity.Application")]
-    public class ContinuityConversationController : ControllerBase
+    public class ContinuityController : ControllerBase
     {
         private const string ContinuityCookieName = "aptix_continuity";
 
-        private readonly IContinuityConversationManager _conversationManager;
         private readonly IContinuitySessionManager _continuitySessionManager;
         private readonly IAnonymousVisitorPromotionManager _promotionManager;
         private readonly IAnonymousVisitorPromotionOptions _promotionOptions;
@@ -35,9 +34,8 @@ namespace LagoVista.UserAdmin.Rest
         private readonly ITimeZoneServices _timeZoneServices;
         private readonly ISignInManager _signInManager;
 
-        public ContinuityConversationController(IContinuityConversationManager conversationManager, IContinuitySessionManager continuitySessionManager, IAnonymousVisitorPromotionManager promotionManager, IAnonymousVisitorPromotionOptions promotionOptions, IProvisionalEnvironmentManager provisionalEnvironmentManager, IUserManager userManager, IAppUserRepo appUserRepo, IOrganizationRepo organizationRepo, ITimeZoneServices timeZoneServices, ISignInManager signInManager)
+        public ContinuityController(IContinuitySessionManager continuitySessionManager, IAnonymousVisitorPromotionManager promotionManager, IAnonymousVisitorPromotionOptions promotionOptions, IProvisionalEnvironmentManager provisionalEnvironmentManager, IUserManager userManager, IAppUserRepo appUserRepo, IOrganizationRepo organizationRepo, ITimeZoneServices timeZoneServices, ISignInManager signInManager)
         {
-            _conversationManager = conversationManager ?? throw new ArgumentNullException(nameof(conversationManager));
             _continuitySessionManager = continuitySessionManager ?? throw new ArgumentNullException(nameof(continuitySessionManager));
             _promotionManager = promotionManager ?? throw new ArgumentNullException(nameof(promotionManager));
             _promotionOptions = promotionOptions ?? throw new ArgumentNullException(nameof(promotionOptions));
@@ -47,28 +45,6 @@ namespace LagoVista.UserAdmin.Rest
             _organizationRepo = organizationRepo ?? throw new ArgumentNullException(nameof(organizationRepo));
             _timeZoneServices = timeZoneServices ?? throw new ArgumentNullException(nameof(timeZoneServices));
             _signInManager = signInManager ?? throw new ArgumentNullException(nameof(signInManager));
-        }
-
-        [AllowAnonymousVisitor]
-        [AllowProvisionalIdentity]
-        [HttpGet("/api/continuity/conversation")]
-        public async Task<InvokeResult<ContinuityConversationResponse>> GetConversationAsync()
-        {
-            SetNoStore();
-            var identityResult = await GetContinuityIdentityAsync();
-            if (!identityResult.Successful) return InvokeResult<ContinuityConversationResponse>.FromInvokeResult(identityResult.ToInvokeResult());
-            return await _conversationManager.GetAsync(identityResult.Result.ActorId);
-        }
-
-        [AllowAnonymousVisitor]
-        [AllowProvisionalIdentity]
-        [HttpPost("/api/continuity/conversation/message")]
-        public async Task<InvokeResult<ContinuityConversationResponse>> SendMessageAsync([FromBody] ContinuityConversationMessageRequest request)
-        {
-            SetNoStore();
-            var identityResult = await GetContinuityIdentityAsync();
-            if (!identityResult.Successful) return InvokeResult<ContinuityConversationResponse>.FromInvokeResult(identityResult.ToInvokeResult());
-            return await _conversationManager.SendAsync(identityResult.Result.ActorId, identityResult.Result.IdentityStage, request);
         }
 
         [AllowAnonymousVisitor]
@@ -185,9 +161,6 @@ namespace LagoVista.UserAdmin.Rest
             if (!identityResult.Successful) return InvokeResult<ContinuitySessionView>.FromInvokeResult(identityResult.ToInvokeResult());
 
             Request.Cookies.TryGetValue(ContinuityCookieName, out var continuityToken);
-            var clearResult = await _conversationManager.ClearAsync(identityResult.Result.ActorId);
-            if (!clearResult.Successful) return InvokeResult<ContinuitySessionView>.FromInvokeResult(clearResult);
-
             InvokeResult<ContinuitySessionResponse> resetResult;
             if (String.Equals(identityResult.Result.IdentityStage, ClaimsFactory.RegisteredIdentityStage, StringComparison.Ordinal))
             {
