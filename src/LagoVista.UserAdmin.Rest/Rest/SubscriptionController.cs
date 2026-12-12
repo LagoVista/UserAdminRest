@@ -40,7 +40,7 @@ namespace LagoVista.UserAdmin.Rest
         [HttpPost("/api/subscription")]
         public Task<InvokeResult> AddHostAsync([FromBody] Subscription subscription)
         {
-            return _subscriptionManager.AddSubscriptionAsync(subscription, UserEntityHeader, OrgEntityHeader);
+            return _subscriptionManager.AddSubscriptionAsync(subscription, OrgEntityHeader, UserEntityHeader);
         }
 
         /// <summary>
@@ -63,7 +63,7 @@ namespace LagoVista.UserAdmin.Rest
         [HttpGet("/api/subscription/{id}")]
         public async Task<DetailResponse<Subscription>> GetSubscriptionAsync(GuidString36 id)
         {
-            var subscription = await _subscriptionManager.GetSubscriptionAsync(id, OrgEntityHeader, UserEntityHeader);
+            var subscription = await _subscriptionManager.GetSubscriptionForOrganizationAdminAsync(id, OrgEntityHeader, UserEntityHeader);
             return DetailResponse<Subscription>.Create(subscription);
         }
 
