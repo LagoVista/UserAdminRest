@@ -775,13 +775,27 @@ namespace LagoVista.UserManagement.Rest
         [HttpPost("/api/user/create")]
         public async Task<InvokeResult<UserInfoSummary>> CreateAuthorizedNewAsync([FromBody] RegisterUser newUser)
         {
+            var org = OrgEntityHeader;
+            var actor = UserEntityHeader;
+            var authorization = await _appUserManager.AuthorizeOrganizationAdministratorAsync(org, actor);
+            if (!authorization.Successful) return InvokeResult<UserInfoSummary>.FromInvokeResult(authorization);
+            if (newUser == null ||
+                (!String.IsNullOrEmpty(newUser.OrgId) && !String.Equals(newUser.OrgId, org.Id, StringComparison.OrdinalIgnoreCase)) ||
+                !String.IsNullOrEmpty(newUser.InviteId) || !EntityHeader.IsNullOrEmpty(newUser.EndUserAppOrg) ||
+                !EntityHeader.IsNullOrEmpty(newUser.Customer) || !EntityHeader.IsNullOrEmpty(newUser.CustomerContact) ||
+                newUser.IsCustomerAdmin)
+                return InvokeResult<UserInfoSummary>.FromError("Invalid administrative registration context.");
+
             newUser.LoginType = LoginTypes.AppUser;
+            newUser.Source = UserCreationSource.AdminRegister;
+            // The administrative workflow owns membership creation, not public registration.
+            newUser.OrgId = null;
             var result = await _userRegistrationManager.CreateUserAsync(newUser, false);
             if (!result.Successful) return InvokeResult<UserInfoSummary>.FromInvokeResult(result.ToInvokeResult());
-            var setAuthResult = await _appUserManager.SetApprovedAsync(result.Result.User.Id, OrgEntityHeader, UserEntityHeader);
+            var addOrgResult = await _orgManager.AddUserToOrgAsync(org.Id, result.Result.User.Id, org, actor);
+            if (!addOrgResult.Successful) return InvokeResult<UserInfoSummary>.FromInvokeResult(addOrgResult.ToInvokeResult());
+            var setAuthResult = await _appUserManager.SetApprovedAsync(result.Result.User.Id, org, actor);
             if (!setAuthResult.Successful) return InvokeResult<UserInfoSummary>.FromInvokeResult(setAuthResult.ToInvokeResult());
-            var addOrgResult = await _orgManager.AddUserToOrgAsync(OrgEntityHeader.Id, result.Result.User.Id, OrgEntityHeader, UserEntityHeader);
-            if (!setAuthResult.Successful) return InvokeResult<UserInfoSummary>.FromInvokeResult(addOrgResult.ToInvokeResult());
             var appUser = await _appUserManager.GetUserByIdAsync(result.Result.User.Id, OrgEntityHeader, UserEntityHeader);
             return InvokeResult<UserInfoSummary>.Create(appUser.CreateSummary(false, false));
 		}
