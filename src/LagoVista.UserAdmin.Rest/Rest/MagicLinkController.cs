@@ -100,9 +100,11 @@ namespace LagoVista.UserAdmin.Web.Controllers.Auth
             if (!result.Successful || result.Result == null ||
                 result.Result.AuthenticationState != AuthenticationResponseState.Authenticated)
                 return WelcomeUnavailable();
-            // This is the existing server-resolved app destination, not a URL supplied by the link or form.
+            // Reconcile the browser application session from the proven server cookie before
+            // entering the app. The continuation carries only the existing local destination.
             var destination = result.Result.RedirectPage;
-            return LocalRedirect(Url.IsLocalUrl(destination) ? destination : CommonLinks.Home);
+            var next = Url.Content(Url.IsLocalUrl(destination) ? destination : CommonLinks.Home);
+            return LocalRedirect("/auth/customer-welcome/complete?next=" + Uri.EscapeDataString(next));
         }
 
         private void SetWelcomeHeaders()
