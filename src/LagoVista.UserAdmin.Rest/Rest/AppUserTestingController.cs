@@ -162,6 +162,12 @@ namespace LagoVista.UserAdmin.Rest
             return ms.ToArray();
         }
 
+        // Verification-only consumer for Forge. No result persistence, no artifact
+        // uploads and no body logging. The existing legacy completion API remains intact.
+        [HttpPost("/api/sys/testing/auth/run/verify")]
+        public Task<InvokeResult> VerifyRunAsync([FromBody] AppUserTestRun run) =>
+            _appUserTestingManager.VerifyTestRunAsync(run, OrgEntityHeader, UserEntityHeader);
+
         [HttpPost("/api/sys/testing/auth/run/complete")]
         public async Task<InvokeResult> CompleteRunAsync([FromForm] string resultJson, List<IFormFile> files)
         {
