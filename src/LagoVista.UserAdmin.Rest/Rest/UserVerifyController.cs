@@ -71,6 +71,7 @@ namespace LagoVista.UserAdmin.Rest
         /// <summary>
         /// Canonical email-verification send/resend operation.
         /// </summary>
+        [Authorize(AuthenticationSchemes = "Bearer,Identity.Application")]
         [HttpPost("/api/verify/email/confirmationcode/send")]
         public Task<InvokeResult<EmailVerificationSendResult>> SendEmailVerificationCodeAsync()
         {
@@ -114,6 +115,7 @@ namespace LagoVista.UserAdmin.Rest
         /// <param name="confirmEmail"></param>
         /// <returns></returns>
         [AllowProvisionalIdentity]
+        [Authorize(AuthenticationSchemes = "Bearer,Identity.Application")]
         [HttpPost("/api/verify/email")]
         public Task<InvokeResult> ValidateEmailAsync([FromBody] ConfirmEmail confirmEmail)
         {
