@@ -162,6 +162,21 @@ namespace LagoVista.UserAdmin.Rest
          * ============================ */
 
         [AllowAnonymous]
+        [HttpPost("/api/auth/passkey/account/begin")]
+        public Task<InvokeResult<PasskeyBeginOptionsResponse>> BeginAccountRegistrationAsync([FromBody] PasskeyAccountDetails details)
+        {
+            return _passkeyManager.BeginAccountRegistrationAsync(details?.FirstName, details?.LastName, details?.Email, details?.Company, OrgEntityHeader, UserEntityHeader);
+        }
+
+        public sealed class PasskeyAccountDetails
+        {
+            public string FirstName { get; set; }
+            public string LastName { get; set; }
+            public string Email { get; set; }
+            public string Company { get; set; }
+        }
+
+        [AllowAnonymous]
         [HttpPost("/api/auth/passkey/passwordless/registration/begin")]
         public Task<InvokeResult<PasskeyBeginOptionsResponse>> BeginPasswordlessRegistrationAsync([FromQuery] string passkeyUrl = null)
         {
