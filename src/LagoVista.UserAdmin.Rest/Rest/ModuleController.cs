@@ -8,6 +8,7 @@ using LagoVista.Core.Models;
 using LagoVista.Core.Models.UIMetaData;
 using LagoVista.Core.Validation;
 using LagoVista.IoT.Logging.Loggers;
+using LagoVista.IoT.Web.Common.Attributes;
 using LagoVista.IoT.Web.Common.Controllers;
 using LagoVista.UserAdmin.Interfaces;
 using LagoVista.UserAdmin.Interfaces.Managers;
@@ -51,6 +52,7 @@ namespace LagoVista.UserAdmin.Rest
         /// </summary>
         /// <param name="module"></param>
         /// <returns></returns>
+        [McpEndpoint("menu-module-update", FamilyId = "sys", DevOnly = true, Description = "Update the complete existing module hierarchy in DEV. First retrieve the editable module and submit its full model, retaining all unchanged fields, areas, pages, features, permissions and localization metadata. Uses existing module authorization and validation; not a partial update.")]
         [HttpPut("/api/module")]
         public Task<InvokeResult> UpdateModuleListAsync([FromBody] Module module)
         {
@@ -63,6 +65,7 @@ namespace LagoVista.UserAdmin.Rest
         /// module Lists - Get for Current Org
         /// </summary>
         /// <returns></returns>
+        [McpEndpoint("menu-module-list", FamilyId = "sys", DevOnly = true, Description = "List modules available to the current organization using existing module access rules.")]
         [HttpGet("/api/modules")]
         public Task<ListResponse<ModuleSummary>> GetAllModulesAsync()
         {
@@ -104,6 +107,7 @@ namespace LagoVista.UserAdmin.Rest
         /// </summary>
         /// <param name="id"></param>
         /// <returns></returns>
+        [McpEndpoint("menu-module-get", FamilyId = "sys", DevOnly = true, Description = "Get the complete editable module by ID, including nested areas, pages and features. Use the returned model as the starting point for an update.")]
         [HttpGet("/api/module/{id}")]
         public async Task<DetailResponse<Module>> GetModuleByIdAsync(String id)
         {
@@ -124,6 +128,7 @@ namespace LagoVista.UserAdmin.Rest
         /// </summary>
         /// <param name="key"></param>
         /// <returns></returns>
+        [McpEndpoint("menu-module-get-by-key", FamilyId = "sys", DevOnly = true, Description = "Get the complete editable module by key, including nested areas, pages and features.")]
         [HttpGet("/api/module/key/{key}")]
         public async Task<DetailResponse<Module>> GetModuleByKeyForEditAsync(String key)
         {
@@ -147,6 +152,7 @@ namespace LagoVista.UserAdmin.Rest
         /// Compare the current Angular route table with the configured module/area/page hierarchy.
         /// This endpoint is preview-only and does not mutate the module.
         /// </summary>
+        [McpEndpoint("menu-module-reconcile-routes", FamilyId = "sys", DevOnly = true, Description = "Preview differences between a supplied Angular route table and the existing module hierarchy. Read-only; does not save, archive, or modify menu entries.")]
         [HttpPost("/api/module/{key}/reconcile-routes")]
         public async Task<ModuleRouteReconciliationResult> ReconcileModuleRoutesAsync(string key, [FromBody] ModuleRouteReconciliationRequest request)
         {

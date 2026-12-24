@@ -589,6 +589,7 @@ namespace LagoVista.UserAdmin.Rest
 			return _orgManager.DeleteOrgAsync(id, OrgEntityHeader, UserEntityHeader);
 		}
 
+        [McpEndpoint("menu-module-list-all", FamilyId = "sys", DevOnly = true, Description = "List all modules using the existing System Admin module listing and authorization.")]
         [HttpGet("/sys/api/modules/all")]
 		public Task<ListResponse<ModuleSummary>> GetAllModulesAsync()
 		{
