@@ -702,6 +702,24 @@ namespace LagoVista.UserManagement.Rest
             return await _appUserManager.UpdateBasicInformationAsync(userInfo, OrgEntityHeader, UserEntityHeader);
         }
 
+        /// <summary>
+        /// Complete registration profile and determine the next onboarding step.
+        /// </summary>
+        [HttpPut("/api/user/registration/profile")]
+        public Task<InvokeResult<AppUser>> CompleteRegistrationProfile([FromBody] BasicUserInfo userInfo)
+        {
+            return _appUserManager.CompleteRegistrationProfileAsync(userInfo, OrgEntityHeader, UserEntityHeader);
+        }
+
+        /// <summary>
+        /// Update the authenticated user's profile names without registration routing.
+        /// </summary>
+        [HttpPut("/api/user/profile")]
+        public Task<InvokeResult> UpdateProfile([FromBody] UserProfileUpdate profile)
+        {
+            return _appUserManager.UpdateProfileAsync(profile, OrgEntityHeader, UserEntityHeader);
+        }
+
         [SystemAdmin]
         [HttpGet("/api/sys/user/{userid}/financeadmin/set")]
         public async Task<InvokeResult<AppUser>> SetFinanceAdmin(string userid)
